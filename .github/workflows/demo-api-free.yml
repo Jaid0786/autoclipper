@@ -1,0 +1,38 @@
+name: API-free demo
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Authorized video URL
+        required: true
+        default: 'https://youtu.be/E2FH5RKv8qI'
+  push:
+    paths:
+      - '.github/workflows/demo-api-free.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SOURCE: ${{ inputs.source || 'https://youtu.be/E2FH5RKv8qI' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+          python -m pip install faster-whisper yt-dlp python-dotenv opencv-python mediapipe 'scenedetect[opencv]' numpy
+      - name: Render clips
+        run: python scripts/demo_api_free.py "$SOURCE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-free-demo-clips
+          path: demo-output/
+          if-no-files-found: warn
+          retention-days: 3
