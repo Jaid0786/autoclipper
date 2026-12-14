@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   render:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
       SOURCE: ${{ inputs.source || 'https://youtu.be/E2FH5RKv8qI' }}
