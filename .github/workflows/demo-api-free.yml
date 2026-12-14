@@ -3,12 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: Authorized video URL
+        description: Authorized Google Drive share link or direct MP4 URL
         required: true
-        default: 'https://youtu.be/E2FH5RKv8qI'
-  push:
-    paths:
-      - '.github/workflows/demo-api-free.yml'
+        
 permissions:
   contents: read
 jobs:
@@ -16,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      SOURCE: ${{ inputs.source || 'https://youtu.be/E2FH5RKv8qI' }}
+      SOURCE: ${{ inputs.source }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,7 +23,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-core
-          python -m pip install faster-whisper yt-dlp python-dotenv opencv-python mediapipe 'scenedetect[opencv]' numpy
+          python -m pip install faster-whisper gdown yt-dlp python-dotenv opencv-python mediapipe 'scenedetect[opencv]' numpy
       - name: Render clips
         run: python scripts/demo_api_free.py "$SOURCE"
       - uses: actions/upload-artifact@v4
