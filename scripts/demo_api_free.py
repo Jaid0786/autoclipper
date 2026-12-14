@@ -23,7 +23,11 @@ def main():
     out=Path("demo-output"); out.mkdir(exist_ok=True)
     work=Path("demo-work"); work.mkdir(exist_ok=True)
     src=work/"source.mp4"
-    if a.source.startswith("https://"):
+    if a.source.startswith("https://drive.google.com/"):
+        subprocess.run([sys.executable,"-m","gdown","--fuzzy",a.source,"-O",str(src)],check=True)
+    elif a.source.startswith("https://") and not any(h in a.source for h in ("youtu.be/","youtube.com/")):
+        ff("-i",a.source,"-c:v","libx264","-c:a","aac",src)
+    elif a.source.startswith("https://"):
         subprocess.run([sys.executable,"-m","yt_dlp","--no-playlist","--retries","3","-f","bv*[height<=1080]+ba/b[height<=1080]","--merge-output-format","mp4","--remux-video","mp4","-o",str(src),a.source],check=True)
     else:
         ff("-i",a.source,"-c:v","libx264","-c:a","aac",src)
