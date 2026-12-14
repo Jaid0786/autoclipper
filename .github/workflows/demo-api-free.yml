@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: Authorized Google Drive share link or direct MP4 URL
+        description: Authorized YouTube video URL
         required: true
-        
+        default: 'https://youtu.be/E2FH5RKv8qI'
 permissions:
   contents: read
 jobs:
@@ -25,7 +25,17 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-noto-core
           python -m pip install faster-whisper gdown yt-dlp python-dotenv opencv-python mediapipe 'scenedetect[opencv]' numpy
       - name: Render clips
-        run: python scripts/demo_api_free.py "$SOURCE"
+        env:
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+        run: |
+          if [ -n "$YOUTUBE_COOKIES" ]; then
+            umask 077
+            export YOUTUBE_COOKIES_FILE="$(mktemp)"
+            trap 'rm -f "$YOUTUBE_COOKIES_FILE"' EXIT
+            printf '%s\n' "$YOUTUBE_COOKIES" > "$YOUTUBE_COOKIES_FILE"
+          fi
+          unset YOUTUBE_COOKIES
+          python scripts/demo_api_free.py "$SOURCE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
