@@ -1,4 +1,4 @@
-import argparse, json, subprocess, sys, re
+import argparse, json, subprocess, sys, re, os
 from pathlib import Path
 import numpy as np
 from faster_whisper import WhisperModel
@@ -28,7 +28,8 @@ def main():
     elif a.source.startswith("https://") and not any(h in a.source for h in ("youtu.be/","youtube.com/")):
         ff("-i",a.source,"-c:v","libx264","-c:a","aac",src)
     elif a.source.startswith("https://"):
-        subprocess.run([sys.executable,"-m","yt_dlp","--no-playlist","--retries","3","-f","bv*[height<=1080]+ba/b[height<=1080]","--merge-output-format","mp4","--remux-video","mp4","-o",str(src),a.source],check=True)
+        auth = ["--cookies", os.environ["YOUTUBE_COOKIES_FILE"]] if os.environ.get("YOUTUBE_COOKIES_FILE") else []
+        subprocess.run([sys.executable,"-m","yt_dlp",*auth,"--no-playlist","--retries","3","-f","bv*[height<=1080]+ba/b[height<=1080]","--merge-output-format","mp4","--remux-video","mp4","-o",str(src),a.source],check=True)
     else:
         ff("-i",a.source,"-c:v","libx264","-c:a","aac",src)
     ff("-i",src,"-vn","-ac","1","-ar","16000",work/"audio.wav")
